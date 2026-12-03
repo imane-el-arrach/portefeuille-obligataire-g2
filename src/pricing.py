@@ -118,3 +118,35 @@ def duration_portefeuille(durations: List[float], valeurs: List[float]) -> float
     """Duration d'un portefeuille = moyenne des durations pondérée par les valeurs de marché."""
     v = np.asarray(valeurs, dtype=float)
     return float(np.dot(np.asarray(durations, dtype=float), v) / v.sum())
+
+
+
+# Fonction d'entrée unique (appelée par le module Odoo)
+def analyser_obligation(nominal: float, taux_coupon_pct: float, maturite: int,
+                        prix_marche: float) -> Dict[str, float]:
+    """Calcule en un seul appel YTM, duration de Macaulay, duration modifiée et convexité.
+
+    nominal         : valeur faciale (ex. 100)
+    taux_coupon_pct : taux du coupon annuel en % du nominal (ex. 3.5 pour 3,5 %)
+    maturite        : durée en années (entier >= 1)
+    prix_marche     : prix de marché observé
+
+    Renvoie {"ytm": en %, "duration": en années, "duration_modifiee", "convexite"}.
+    Lève ValueError si les données sont incohérentes (prix <= 0, maturité < 1,
+    aucun YTM dans [0 %, 100 %]).
+    """
+    if nominal <= 0 or prix_marche <= 0:
+        raise ValueError("nominal et prix_marche doivent être strictement positifs")
+    if taux_coupon_pct < 0:
+        raise ValueError("taux_coupon_pct doit être >= 0")
+    if int(maturite) != maturite or maturite < 1:
+        raise ValueError("maturite doit être un entier >= 1 (années)")
+    maturite = int(maturite)
+    c = taux_coupon_pct / 100.0 * nominal          # coupon en montant
+    y = ytm_bissection(prix_marche, c, nominal, maturite)
+    return {
+        "ytm": 100.0 * y,
+        "duration": duration_macaulay(y, c, nominal, maturite),
+        "duration_modifiee": duration_modifiee(y, c, nominal, maturite),
+        "convexite": convexite(y, c, nominal, maturite),
+    }

@@ -99,3 +99,39 @@ def test_facteurs_et_forward_coherents():
 
 def test_duration_portefeuille():
     assert p.duration_portefeuille([2.0, 4.0], [100, 300]) == pytest.approx(3.5)
+
+
+
+# analyser_obligation (valeurs du rapport S2)
+def test_analyser_obl_1a():
+    r = p.analyser_obligation(100, 2.0, 1, 99.5)
+    assert r["ytm"] == pytest.approx(2.5126, abs=1e-4)
+    assert r["duration"] == pytest.approx(1.0)
+
+
+def test_analyser_obl_5a():
+    r = p.analyser_obligation(100, 3.5, 5, 98.0)
+    assert r["ytm"] == pytest.approx(3.9486, abs=1e-4)
+    assert r["duration"] == pytest.approx(4.6692, abs=1e-4)
+    assert r["duration_modifiee"] == pytest.approx(4.4919, abs=1e-4)
+    assert r["convexite"] == pytest.approx(25.33, abs=1e-2)
+
+
+def test_analyser_coherent_avec_fonctions_unitaires():
+    r = p.analyser_obligation(100, 3.0, 3, 98.8)
+    y = r["ytm"] / 100
+    assert r["duration_modifiee"] == pytest.approx(p.duration_modifiee(y, 3.0, 100, 3))
+    assert r["convexite"] == pytest.approx(p.convexite(y, 3.0, 100, 3))
+
+
+@pytest.mark.parametrize("args", [
+    (100, 3.5, 5, -1.0),
+    (100, 3.5, 5, 0.0),
+    (100, 3.5, 5, 500.0),
+    (100, 3.5, 0, 98.0),
+    (0, 3.5, 5, 98.0),
+    (100, -1.0, 5, 98.0),
+])
+def test_analyser_donnees_incoherentes(args):
+    with pytest.raises(ValueError):
+        p.analyser_obligation(*args)
