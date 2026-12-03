@@ -47,18 +47,22 @@ class Obligation(models.Model):
             rec.ytm = rec.duration = rec.duration_modifiee = rec.convexite = 0.0
             if rec.maturite <= 0 or rec.prix_marche <= 0 or rec.nominal <= 0:
                 continue
-            coupon = rec.taux_coupon / 100.0 * rec.nominal  # montant du coupon annuel
             try:
-                y = pricing.ytm_bissection(rec.prix_marche, coupon, rec.nominal, rec.maturite)
+                # Un seul appel : tout le calcul financier est dans src/pricing.py
+                res = pricing.analyser_obligation(
+                    rec.nominal, rec.taux_coupon, rec.maturite, rec.prix_marche
+                )
             except ValueError as exc:
                 raise ValidationError(
                     f"Impossible de calculer le YTM de « {rec.name} » : prix de marché "
                     f"incohérent (la bissection cherche y dans [0 ; 100 %]).\n{exc}"
                 ) from exc
-            rec.ytm = y
-            rec.duration = pricing.duration_macaulay(y, coupon, rec.nominal, rec.maturite)
-            rec.duration_modifiee = pricing.duration_modifiee(y, coupon, rec.nominal, rec.maturite)
-            rec.convexite = pricing.convexite(y, coupon, rec.nominal, rec.maturite)
+            # analyser_obligation renvoie le YTM en % ; Odoo le stocke en décimal
+            # (affiché en % par le widget "percentage").
+            rec.ytm = res["ytm"] / 100.0
+            rec.duration = res["duration"]
+            rec.duration_modifiee = res["duration_modifiee"]
+            rec.convexite = res["convexite"]
 
     @api.depends("date_echeance")
     def _compute_jours_avant_echeance(self):
