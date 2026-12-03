@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Les 5 obligations simulées du prototype Python (rapport S2).
+         OBL-1A échoit dans moins de 30 jours : elle servira à tester l'alerte (S4). -->
+    <record id="obligation_demo_001" model="cours.obligation">
+        <field name="name">OBL-1A</field>
+        <field name="nominal">100</field>
+        <field name="taux_coupon">2.0</field>
+        <field name="maturite">1</field>
+        <field name="prix_marche">99.5</field>
+        <field name="date_emission">2025-12-20</field>
+        <field name="date_echeance">2026-12-20</field>
+    </record>
+
+    <record id="obligation_demo_002" model="cours.obligation">
+        <field name="name">OBL-2A</field>
+        <field name="nominal">100</field>
+        <field name="taux_coupon">2.5</field>
+        <field name="maturite">2</field>
+        <field name="prix_marche">99.0</field>
+        <field name="date_emission">2026-12-01</field>
+        <field name="date_echeance">2028-12-01</field>
+    </record>
+
+    <record id="obligation_demo_003" model="cours.obligation">
+        <field name="name">OBL-3A</field>
+        <field name="nominal">100</field>
+        <field name="taux_coupon">3.0</field>
+        <field name="maturite">3</field>
+        <field name="prix_marche">98.8</field>
+        <field name="date_emission">2026-12-01</field>
+        <field name="date_echeance">2029-12-01</field>
+    </record>
+
+    <record id="obligation_demo_004" model="cours.obligation">
+        <field name="name">OBL-4A</field>
+        <field name="nominal">100</field>
+        <field name="taux_coupon">3.3</field>
+        <field name="maturite">4</field>
+        <field name="prix_marche">98.5</field>
+        <field name="date_emission">2026-12-01</field>
+        <field name="date_echeance">2030-12-01</field>
+    </record>
+
+    <record id="obligation_demo_005" model="cours.obligation">
+        <field name="name">OBL-5A</field>
+        <field name="nominal">100</field>
+        <field name="taux_coupon">3.5</field>
+        <field name="maturite">5</field>
+        <field name="prix_marche">98.0</field>
+        <field name="date_emission">2026-12-01</field>
+        <field name="date_echeance">2031-12-01</field>
+    </record>
+</odoo>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Vue liste (couleurs et alerte < 30 jours : prévu en S4) -->
+    <record id="view_obligation_tree" model="ir.ui.view">
+        <field name="name">cours.obligation.tree</field>
+        <field name="model">cours.obligation</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="maturite"/>
+                <field name="taux_coupon"/>
+                <field name="prix_marche"/>
+                <field name="ytm" widget="percentage"/>
+                <field name="duration"/>
+                <field name="duration_modifiee"/>
+                <field name="convexite"/>
+                <field name="jours_avant_echeance"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire : saisie d'un côté, indicateurs calculés (lecture seule) de l'autre -->
+    <record id="view_obligation_form" model="ir.ui.view">
+        <field name="name">cours.obligation.form</field>
+        <field name="model">cours.obligation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Caractéristiques">
+                            <field name="name"/>
+                            <field name="nominal"/>
+                            <field name="taux_coupon"/>
+                            <field name="maturite"/>
+                            <field name="date_emission"/>
+                            <field name="date_echeance"/>
+                            <field name="prix_marche"/>
+                        </group>
+                        <group string="Indicateurs calculés">
+                            <field name="ytm" widget="percentage" readonly="1"/>
+                            <field name="duration" readonly="1"/>
+                            <field name="duration_modifiee" readonly="1"/>
+                            <field name="convexite" readonly="1"/>
+                            <field name="jours_avant_echeance" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_obligation" model="ir.actions.act_window">
+        <field name="name">Obligations</field>
+        <field name="res_model">cours.obligation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_obligation"
+              name="Obligations"
+              parent="menu_derives_root"
+              action="action_obligation"
+              sequence="30"/>
+</odoo>
