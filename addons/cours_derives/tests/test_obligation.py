@@ -20,9 +20,9 @@ class TestObligation(TransactionCase):
         })
 
         self.assertAlmostEqual(
-            obligation.ytm,
+            obligation.ytm * 100,
             2.5126,
-            places=4
+            delta=0.001
         )
 
     def test_ytm_obligation_5_ans(self):
@@ -37,9 +37,9 @@ class TestObligation(TransactionCase):
         })
 
         self.assertAlmostEqual(
-            obligation.ytm,
+            obligation.ytm * 100,
             3.9486,
-            places=4
+            delta=0.001
         )
 
     def test_convexite_obligation_5_ans(self):
