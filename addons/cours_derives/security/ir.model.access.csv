@@ -2,3 +2,5 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_forward,cours.forward,model_cours_forward,base.group_user,1,1,1,1
 access_option,cours.option,model_cours_option,base.group_user,1,1,1,1
 access_obligation,cours.obligation,model_cours_obligation,base.group_user,1,1,1,1
+access_portefeuille,cours.portefeuille,model_cours_portefeuille,base.group_user,1,1,1,1
+access_taux_zero,cours.taux_zero,model_cours_taux_zero,base.group_user,1,1,1,1

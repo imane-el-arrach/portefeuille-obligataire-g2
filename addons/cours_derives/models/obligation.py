@@ -23,6 +23,8 @@ class Obligation(models.Model):
     date_emission = fields.Date(string="Date d'émission")
     date_echeance = fields.Date(string="Date d'échéance")
     prix_marche = fields.Float(string="Prix de marché", required=True)
+    portefeuille_id = fields.Many2one("cours.portefeuille", string="Portefeuille",
+                                      ondelete="set null")
 
     # ---------- Champs calculés et stockés (comme F0 dans cours.forward) ----------
     ytm = fields.Float(string="YTM", digits=(16, 6),
