@@ -1,12 +1,13 @@
 {
     "name": "Cours - Produits derives",
-    "version": "17.0.1.1.0",
+    "version": "17.0.1.2.0",
     "summary": "Forwards, options vanille, portefeuille et obligations (Chapitre 2 + Projet 2)",
     "depends": ["base"],
     "data": [
         "security/ir.model.access.csv",
         "views/derives_views.xml",
         "views/obligation_views.xml",
+        "views/portefeuille_views.xml",
     ],
     "demo": [
         "data/demo.xml",

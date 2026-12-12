@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Vue liste d'un point de la courbe zéro-coupon (utilisée aussi dans le formulaire du portefeuille) -->
+    <record id="view_taux_zero_tree" model="ir.ui.view">
+        <field name="name">cours.taux_zero.tree</field>
+        <field name="model">cours.taux_zero</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="maturite"/>
+                <field name="taux" widget="percentage"/>
+                <field name="facteur_actualisation"/>
+                <field name="taux_forward" widget="percentage"/>
+                <field name="date_calcul"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_portefeuille_tree" model="ir.ui.view">
+        <field name="name">cours.portefeuille.tree</field>
+        <field name="model">cours.portefeuille</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="valeur_totale"/>
+                <field name="duration"/>
+                <field name="duration_modifiee"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_portefeuille_form" model="ir.ui.view">
+        <field name="name">cours.portefeuille.form</field>
+        <field name="model">cours.portefeuille</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_calculer_courbe" type="object"
+                            string="Calculer la courbe zéro-coupon" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Portefeuille">
+                            <field name="name"/>
+                        </group>
+                        <group string="Indicateurs calculés">
+                            <field name="valeur_totale" readonly="1"/>
+                            <field name="duration" readonly="1"/>
+                            <field name="duration_modifiee" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Obligations">
+                            <field name="obligation_ids"/>
+                        </page>
+                        <page string="Courbe zéro-coupon">
+                            <field name="taux_zero_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_portefeuille" model="ir.actions.act_window">
+        <field name="name">Portefeuilles</field>
+        <field name="res_model">cours.portefeuille</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_portefeuille"
+              name="Portefeuilles"
+              parent="menu_derives_root"
+              action="action_portefeuille"
+              sequence="40"/>
+</odoo>

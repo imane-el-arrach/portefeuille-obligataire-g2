@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Vue liste (couleurs et alerte < 30 jours : prévu en S4) -->
+    <!-- Vue liste : rouge si l'échéance est dans 30 jours ou moins, grisé si l'obligation est échue.
+         Les champs utilisés dans les decoration-* doivent figurer dans la vue (date_echeance). -->
     <record id="view_obligation_tree" model="ir.ui.view">
         <field name="name">cours.obligation.tree</field>
         <field name="model">cours.obligation</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-danger="date_echeance and jours_avant_echeance &gt;= 0 and jours_avant_echeance &lt;= 30"
+                  decoration-muted="date_echeance and jours_avant_echeance &lt; 0">
                 <field name="name"/>
+                <field name="portefeuille_id" optional="show"/>
                 <field name="maturite"/>
                 <field name="taux_coupon"/>
                 <field name="prix_marche"/>
@@ -14,6 +17,7 @@
                 <field name="duration"/>
                 <field name="duration_modifiee"/>
                 <field name="convexite"/>
+                <field name="date_echeance"/>
                 <field name="jours_avant_echeance"/>
             </tree>
         </field>
@@ -29,6 +33,7 @@
                     <group>
                         <group string="Caractéristiques">
                             <field name="name"/>
+                            <field name="portefeuille_id"/>
                             <field name="nominal"/>
                             <field name="taux_coupon"/>
                             <field name="maturite"/>
@@ -49,10 +54,30 @@
         </field>
     </record>
 
+    <!-- Recherche : le filtre porte sur date_echeance, car jours_avant_echeance n'est pas stocké -->
+    <record id="view_obligation_search" model="ir.ui.view">
+        <field name="name">cours.obligation.search</field>
+        <field name="model">cours.obligation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="portefeuille_id"/>
+                <filter name="echeance_proche" string="Échéance &lt; 30 jours"
+                        domain="[('date_echeance', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('date_echeance', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_portefeuille" string="Portefeuille"
+                            context="{'group_by': 'portefeuille_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_obligation" model="ir.actions.act_window">
         <field name="name">Obligations</field>
         <field name="res_model">cours.obligation</field>
         <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_obligation_search"/>
     </record>
 
     <menuitem id="menu_obligation"
