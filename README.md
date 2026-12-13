@@ -13,7 +13,14 @@ Ce projet académique vise à développer une solution de suivi et d'analyse fin
 | ikraammel       | Ikram  | Ingénieure IA / Testeuse | Cheffe de projet              |
 | zineb1237       | Zineb  | Cheffe de projet         | Quant / Data                  |
 
-La rotation des rôles a lieu à la fin de la semaine 4. Le planning (prévu et réalisé) est dans [`docs/gantt.png`](docs/gantt.png).
+La rotation des rôles a lieu à la fin de la semaine 4. Les deux vues du planning sur sept semaines sont disponibles ici :
+
+- [Planning prévu et réalisé](docs/gantt.png)
+- [Planning prévisionnel](docs/gantt_previsionnel.png)
+- [Source Excel éditable et historique](docs/gantt_source.xlsx)
+- [Script de régénération](docs/gantt_s5.py)
+
+Les semaines réellement réalisées ne sont indiquées que lorsqu'elles sont établies par les preuves disponibles; sinon, elles restent « À confirmer ».
 
 ## Objectifs
 
