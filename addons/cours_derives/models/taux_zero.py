@@ -15,3 +15,6 @@ class TauxZero(models.Model):
     facteur_actualisation = fields.Float(string="Facteur d'actualisation", digits=(16, 6))
     taux_forward = fields.Float(string="Taux forward", digits=(16, 6))
     date_calcul = fields.Date(string="Date du calcul", default=fields.Date.context_today)
+    # bootstrap = point calculé à partir des prix ; ia = point prédit par le modèle (extrapolation)
+    origine = fields.Selection([("bootstrap", "Bootstrap"), ("ia", "Prédiction IA")],
+                               string="Origine", default="bootstrap", required=True)
