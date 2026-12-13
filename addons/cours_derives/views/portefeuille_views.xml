@@ -5,11 +5,12 @@
         <field name="name">cours.taux_zero.tree</field>
         <field name="model">cours.taux_zero</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-info="origine == 'ia'">
                 <field name="maturite"/>
                 <field name="taux" widget="percentage"/>
                 <field name="facteur_actualisation"/>
                 <field name="taux_forward" widget="percentage"/>
+                <field name="origine"/>
                 <field name="date_calcul"/>
             </tree>
         </field>
@@ -34,8 +35,12 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_calculer_indicateurs" type="object"
+                            string="Calculer les indicateurs" class="btn-primary"/>
                     <button name="action_calculer_courbe" type="object"
                             string="Calculer la courbe zéro-coupon" class="btn-primary"/>
+                    <button name="action_predire_courbe" type="object"
+                            string="Prédire la courbe (IA)" class="btn-secondary"/>
                 </header>
                 <sheet>
                     <group>
