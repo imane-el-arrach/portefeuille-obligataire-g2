@@ -25,6 +25,8 @@ services:
       - ./addons:/mnt/extra-addons
       # Le code financier (src/pricing.py) reste unique : testé par pytest ET appelé par Odoo
       - ./src:/mnt/src
+      # Modele IA sauvegarde (models_ia/courbe.npz) : lu par src/courbe.py via /mnt/models_ia
+      - ./models_ia:/mnt/models_ia
 
 volumes:
   pgdata:
