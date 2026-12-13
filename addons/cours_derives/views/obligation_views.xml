@@ -47,9 +47,16 @@
                             <field name="duration_modifiee" readonly="1"/>
                             <field name="convexite" readonly="1"/>
                             <field name="jours_avant_echeance" readonly="1"/>
+                            <field name="alerte_envoyee" readonly="1"/>
                         </group>
                     </group>
                 </sheet>
+                <!-- Fil de discussion et activités : on y voit l'alerte d'échéance -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
