@@ -156,3 +156,30 @@ def evaluer_leave_one_out(maturites: Iterable[float], taux: Iterable[float]) -> 
                        "mae": float(np.mean(np.abs(erreurs))),
                        "rmse": float(np.sqrt(np.mean(erreurs ** 2)))})
     return lignes
+
+
+# --- Garde-fou sur l'horizon de prediction (S5) ---------------------------------
+# Avec 5 observations (1 a 5 ans), le polynome de degre 2 redescend apres ~7 ans
+# (3,7 % a 10 ans, un taux negatif a 30 ans) et la spline explose : l'extrapolation
+# lointaine n'a aucun sens financier. On n'autorise donc que quelques annees au-dela
+# de la derniere maturite observee.
+MARGE_EXTRAPOLATION = 2.0  # annees au-dela de la maturite maximale observee
+
+
+def horizon_max(modele: dict, marge: float = MARGE_EXTRAPOLATION) -> float:
+    """Maturite maximale (annees) pour laquelle une prediction est consideree fiable."""
+    return float(modele["maturite_max"]) + float(marge)
+
+
+def predire_taux_borne(modele: dict, maturites: Iterable[float] | float,
+                       marge: float = MARGE_EXTRAPOLATION):
+    """Comme predire_taux, mais refuse les maturites au-dela de l'horizon fiable.
+
+    Leve ValueError si une maturite depasse horizon_max(modele, marge).
+    """
+    limite = horizon_max(modele, marge)
+    if np.any(np.asarray(maturites, dtype=float) > limite):
+        raise ValueError(
+            f"Maturite hors du domaine fiable du modele : maximum {limite:g} ans "
+            f"(donnees observees jusqu'a {float(modele['maturite_max']):g} ans)")
+    return predire_taux(modele, maturites)
