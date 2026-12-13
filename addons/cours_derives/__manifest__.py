@@ -8,6 +8,7 @@
         "views/derives_views.xml",
         "views/obligation_views.xml",
         "views/portefeuille_views.xml",
+        "data/cron_alerte.xml",
     ],
     "demo": [
         "data/demo.xml",
