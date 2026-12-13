@@ -135,3 +135,71 @@ def test_analyser_coherent_avec_fonctions_unitaires():
 def test_analyser_donnees_incoherentes(args):
     with pytest.raises(ValueError):
         p.analyser_obligation(*args)
+        
+
+
+# analyser_portefeuille et courbe_zero_coupon (valeurs du rapport S2)
+OBLIGATIONS_S2 = [
+    {"nominal": 100, "taux_coupon_pct": 2.0, "maturite": 1, "prix_marche": 99.5},
+    {"nominal": 100, "taux_coupon_pct": 2.5, "maturite": 2, "prix_marche": 99.0},
+    {"nominal": 100, "taux_coupon_pct": 3.0, "maturite": 3, "prix_marche": 98.8},
+    {"nominal": 100, "taux_coupon_pct": 3.3, "maturite": 4, "prix_marche": 98.5},
+    {"nominal": 100, "taux_coupon_pct": 3.5, "maturite": 5, "prix_marche": 98.0},
+]
+
+
+def test_portefeuille_s2():
+    r = p.analyser_portefeuille(OBLIGATIONS_S2)
+    assert r["valeur_totale"] == pytest.approx(493.8, abs=1e-6)
+    assert r["duration"] == pytest.approx(2.8672, abs=1e-4)
+    assert r["duration_modifiee"] == pytest.approx(2.7689, abs=1e-4)
+
+
+def test_portefeuille_une_obligation_egale_analyser_obligation():
+    r1 = p.analyser_obligation(100, 3.5, 5, 98.0)
+    r = p.analyser_portefeuille([OBLIGATIONS_S2[4]])
+    assert r["valeur_totale"] == pytest.approx(98.0)
+    assert r["duration"] == pytest.approx(r1["duration"])
+    assert r["duration_modifiee"] == pytest.approx(r1["duration_modifiee"])
+
+
+def test_portefeuille_quantites():
+    obl = [dict(o, quantite=2) for o in OBLIGATIONS_S2]
+    r = p.analyser_portefeuille(obl)
+    assert r["valeur_totale"] == pytest.approx(2 * 493.8)
+    assert r["duration"] == pytest.approx(2.8672, abs=1e-4)  # poids identiques
+
+
+def test_portefeuille_vide_ou_incoherent():
+    with pytest.raises(ValueError):
+        p.analyser_portefeuille([])
+    with pytest.raises(ValueError):
+        p.analyser_portefeuille([{"nominal": 100, "maturite": 2}])
+    with pytest.raises(ValueError):
+        p.analyser_portefeuille([dict(OBLIGATIONS_S2[0], prix_marche=-5)])
+
+
+def test_courbe_zc_s2():
+    c = p.courbe_zero_coupon(OBLIGATIONS_S2)
+    assert [x["maturite"] for x in c] == [1, 2, 3, 4, 5]
+    assert c[0]["taux_zc"] == pytest.approx(2.5126, abs=1e-4)
+    assert c[4]["taux_zc"] == pytest.approx(3.9914, abs=1e-4)
+    assert c[0]["taux_forward"] == pytest.approx(c[0]["taux_zc"])
+    assert c[4]["taux_forward"] == pytest.approx(5.0042, abs=1e-4)
+    assert c[0]["facteur_actualisation"] == pytest.approx(0.97549, abs=1e-5)
+
+
+def test_courbe_zc_coherence_df_et_forward():
+    c = p.courbe_zero_coupon(OBLIGATIONS_S2)
+    for prec, cur in zip(c, c[1:]):
+        f = prec["facteur_actualisation"] / cur["facteur_actualisation"] - 1
+        assert cur["taux_forward"] == pytest.approx(100 * f)
+
+
+def test_courbe_zc_erreurs():
+    with pytest.raises(ValueError):
+        p.courbe_zero_coupon([])
+    with pytest.raises(ValueError):  # maturité 1 manquante
+        p.courbe_zero_coupon(OBLIGATIONS_S2[1:])
+    with pytest.raises(ValueError):  # nominaux différents
+        p.courbe_zero_coupon([OBLIGATIONS_S2[0], dict(OBLIGATIONS_S2[1], nominal=200)])

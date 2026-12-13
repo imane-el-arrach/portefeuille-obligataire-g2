@@ -150,3 +150,82 @@ def analyser_obligation(nominal: float, taux_coupon_pct: float, maturite: int,
         "duration_modifiee": duration_modifiee(y, c, nominal, maturite),
         "convexite": convexite(y, c, nominal, maturite),
     }
+
+
+# Fonctions d'entrée pour Odoo : portefeuille et courbe zéro-coupon
+def _verifier_obligations(obligations):
+    """Valide la liste d'obligations (dicts) et renvoie une liste de tuples propres."""
+    if not obligations:
+        raise ValueError("La liste d'obligations est vide")
+    propres = []
+    for o in obligations:
+        try:
+            nominal = float(o["nominal"])
+            taux = float(o["taux_coupon_pct"])
+            maturite = o["maturite"]
+            prix_m = float(o["prix_marche"])
+        except KeyError as e:
+            raise ValueError(f"Clé manquante dans une obligation : {e}") from e
+        quantite = float(o.get("quantite", 1.0))
+        if quantite <= 0:
+            raise ValueError("quantite doit être > 0")
+        propres.append((nominal, taux, maturite, prix_m, quantite))
+    return propres
+
+
+def analyser_portefeuille(obligations: List[dict]) -> Dict[str, float]:
+    """Valeur totale, duration de Macaulay et duration modifiée d'un portefeuille.
+
+    obligations : liste de dicts {"nominal", "taux_coupon_pct", "maturite",
+                  "prix_marche", "quantite" (optionnel, 1 par défaut)}.
+                  taux_coupon_pct en % (3.5 pour 3,5 %), maturite en années.
+    Pondération par la valeur de marché (prix_marche x quantite).
+
+    Renvoie {"valeur_totale": en monnaie, "duration": en années,
+             "duration_modifiee": en années}.
+    Lève ValueError si la liste est vide ou si une obligation est incohérente.
+    """
+    valeurs, d_mac, d_mod = [], [], []
+    for nominal, taux, maturite, prix_m, quantite in _verifier_obligations(obligations):
+        r = analyser_obligation(nominal, taux, maturite, prix_m)
+        valeurs.append(prix_m * quantite)
+        d_mac.append(r["duration"])
+        d_mod.append(r["duration_modifiee"])
+    return {
+        "valeur_totale": float(sum(valeurs)),
+        "duration": duration_portefeuille(d_mac, valeurs),
+        "duration_modifiee": duration_portefeuille(d_mod, valeurs),
+    }
+
+
+def courbe_zero_coupon(obligations: List[dict]) -> List[Dict[str, float]]:
+    """Courbe zéro-coupon par bootstrap, avec facteurs d'actualisation et taux forward.
+
+    obligations : liste de dicts {"nominal", "taux_coupon_pct", "maturite", "prix_marche"},
+                  une obligation par maturité consécutive 1..n, même nominal pour toutes.
+                  taux_coupon_pct en % (3.5 pour 3,5 %).
+
+    Renvoie une liste triée par maturité de dicts :
+      {"maturite": années, "taux_zc": en %, "facteur_actualisation": sans unité,
+       "taux_forward": en %  (forward entre maturite-1 et maturite)}
+    Lève ValueError si maturités non consécutives, nominaux différents ou prix incohérent.
+    """
+    propres = _verifier_obligations(obligations)
+    nominaux = {n for n, *_ in propres}
+    if len(nominaux) != 1:
+        raise ValueError("Le bootstrap exige le même nominal pour toutes les obligations")
+    nominal = nominaux.pop()
+    bonds = [(int(T), taux / 100.0 * nominal, prix_m) for _, taux, T, prix_m, _ in propres]
+    z = bootstrap(bonds, N=nominal)
+    df = discount_factors(z)
+    fwd = taux_forward(z)
+    return [
+        {
+            "maturite": n,
+            "taux_zc": 100.0 * z[n],
+            "facteur_actualisation": df[n],
+            "taux_forward": 100.0 * fwd[(n - 1, n)],
+        }
+        for n in sorted(z)
+    ]
+    
