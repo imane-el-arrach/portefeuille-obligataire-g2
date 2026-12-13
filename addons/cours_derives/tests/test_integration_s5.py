@@ -55,9 +55,9 @@ class TestIntegrationS5(TransactionCase):
         observes = ptf.taux_zero_ids.filtered(lambda t: t.origine == "bootstrap")
         predits = ptf.taux_zero_ids.filtered(lambda t: t.origine == "ia").sorted("maturite")
         self.assertEqual(len(observes), 5)
-        self.assertEqual(predits.mapped("maturite"), [6, 7, 10])
+        self.assertEqual(predits.mapped("maturite"), [6, 7])
         # Valeurs du polynôme de degré 2 sur la courbe du bootstrap (en décimal)
-        attendus = [4.1181, 4.1590, 3.7231]
+        attendus = [4.1181, 4.1590]
         for point, attendu in zip(predits, attendus):
             self.assertAlmostEqual(point.taux * 100, attendu, delta=0.001)
 
@@ -65,7 +65,7 @@ class TestIntegrationS5(TransactionCase):
         ptf = self._creer_portefeuille()
         ptf.action_predire_courbe()
         ptf.action_predire_courbe()
-        self.assertEqual(len(ptf.taux_zero_ids), 8)  # 5 bootstrap + 3 IA
+        self.assertEqual(len(ptf.taux_zero_ids), 7)  # 5 bootstrap + 2 IA
 
     def test_recalcul_du_bootstrap_efface_les_predictions(self):
         ptf = self._creer_portefeuille()
@@ -78,3 +78,12 @@ class TestIntegrationS5(TransactionCase):
         ptf = self._creer_portefeuille(OBLIGATIONS[:2])
         with self.assertRaises(UserError):
             ptf.action_predire_courbe()
+
+    def test_predictions_dans_l_horizon_fiable(self):
+        """Aucune prédiction au-delà de l'horizon du modèle (5 ans observés + 2 ans)."""
+        ptf = self._creer_portefeuille()
+        ptf.action_predire_courbe()
+        predits = ptf.taux_zero_ids.filtered(lambda t: t.origine == "ia")
+        self.assertTrue(all(m <= 7 for m in predits.mapped("maturite")))
+        # Taux plausibles : en décimal, entre 2 % et 6 %
+        self.assertTrue(all(0.02 < t < 0.06 for t in predits.mapped("taux")))
