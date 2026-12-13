@@ -18,7 +18,9 @@ from src import pricing
 
 # Maturités (ans) prédites par le modèle d'IA. Hors de l'intervalle 1-5 ans observé :
 # ce sont des extrapolations, donc fragiles (voir le notebook 03 d'Ikram).
-MATURITES_PREDITES = (6, 7, 10)
+# Limitées à 7 ans = horizon_max du modèle (5 ans observés + 2 ans de marge) : au-delà,
+# le polynôme de degré 2 redescend (3,7 % à 10 ans) puis devient négatif (voir src/courbe.py).
+MATURITES_PREDITES = (6, 7)
 
 
 class Portefeuille(models.Model):
@@ -132,7 +134,7 @@ class Portefeuille(models.Model):
                 modele = courbe_ia.ajuster_courbe(
                     observes.mapped("maturite"), observes.mapped("taux"),
                     methode="polynome", degre=2)
-                taux_predits = courbe_ia.predire_taux(modele, list(MATURITES_PREDITES))
+                taux_predits = courbe_ia.predire_taux_borne(modele, list(MATURITES_PREDITES))
             except ValueError as exc:
                 raise UserError(f"Prédiction impossible : {exc}") from exc
 
@@ -154,7 +156,7 @@ class Portefeuille(models.Model):
             rec.taux_zero_ids = commandes
         return self._notification(
             "Courbe prédite par l'IA",
-            "Taux prédits pour 6, 7 et 10 ans. Attention : extrapolation à partir de "
+            "Taux prédits pour 6 et 7 ans. Attention : extrapolation à partir de "
             "5 points seulement, donc fragile.",
             type_="warning",
         )
