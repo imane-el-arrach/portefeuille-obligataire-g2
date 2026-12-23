@@ -10,6 +10,7 @@
                   decoration-muted="date_echeance and jours_avant_echeance &lt; 0">
                 <field name="name"/>
                 <field name="portefeuille_id" optional="show"/>
+                <field name="nominal" optional="hide"/>
                 <field name="maturite"/>
                 <field name="taux_coupon"/>
                 <field name="prix_marche"/>
@@ -72,9 +73,17 @@
                 <filter name="echeance_proche" string="Échéance &lt; 30 jours"
                         domain="[('date_echeance', '&gt;=', context_today().strftime('%Y-%m-%d')),
                                  ('date_echeance', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="echue" string="Échue"
+                        domain="[('date_echeance', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="alerte_envoyee" string="Alerte envoyée"
+                        domain="[('alerte_envoyee', '=', True)]"/>
+                <filter name="sans_portefeuille" string="Sans portefeuille"
+                        domain="[('portefeuille_id', '=', False)]"/>
                 <group expand="0" string="Regrouper par">
                     <filter name="group_portefeuille" string="Portefeuille"
                             context="{'group_by': 'portefeuille_id'}"/>
+                    <filter name="group_maturite" string="Maturité"
+                            context="{'group_by': 'maturite'}"/>
                 </group>
             </search>
         </field>
