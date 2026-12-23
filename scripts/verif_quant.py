@@ -9,7 +9,7 @@ def prix(y, c, T):
     t = np.arange(1, T + 1)
     return (c / (1 + y) ** t).sum() + N / (1 + y) ** T
 
-def ytm(P, c, T):                      # bissection independante
+def ytm(P, c, T):                      
     a, b = 0.0, 1.0
     for _ in range(200):
         m = (a + b) / 2

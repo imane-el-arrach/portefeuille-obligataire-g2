@@ -43,6 +43,6 @@ x = np.linspace(1, 7, 100)
 plt.plot(mat, v.Z, "ko", label="Taux zéro-coupon")
 plt.plot(x, np.polyval(v.p2, x), label="Polynôme degré 2")
 if hasattr(v, "cs"):
-    plt.plot(x, v.cs(x), "--", label="Spline cubique")
+     plt.plot(x, v.cs(x), "--", label="Spline cubique")
 plt.axvline(5, color="gray", linestyle=":")
 enregistrer("extrapolation.png", "Extrapolation de la courbe", "Maturité (années)", "Taux (%)")
