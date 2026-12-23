@@ -22,7 +22,8 @@
         <field name="arch" type="xml">
             <tree>
                 <field name="name"/>
-                <field name="valeur_totale"/>
+                <field name="nb_obligations"/>
+                <field name="valeur_totale" sum="Total"/>
                 <field name="duration"/>
                 <field name="duration_modifiee"/>
             </tree>
@@ -36,16 +37,20 @@
             <form>
                 <header>
                     <button name="action_calculer_indicateurs" type="object"
-                            string="Calculer les indicateurs" class="btn-primary"/>
+                            string="Calculer les indicateurs" class="btn-primary"
+                            invisible="not obligation_ids"/>
                     <button name="action_calculer_courbe" type="object"
-                            string="Calculer la courbe zéro-coupon" class="btn-primary"/>
+                            string="Calculer la courbe zéro-coupon" class="btn-primary"
+                            invisible="not obligation_ids"/>
                     <button name="action_predire_courbe" type="object"
-                            string="Prédire la courbe (IA)" class="btn-secondary"/>
+                            string="Prédire la courbe (IA)" class="btn-secondary"
+                            invisible="not obligation_ids"/>
                 </header>
                 <sheet>
                     <group>
                         <group string="Portefeuille">
                             <field name="name"/>
+                            <field name="nb_obligations"/>
                         </group>
                         <group string="Indicateurs calculés">
                             <field name="valeur_totale" readonly="1"/>
@@ -55,7 +60,22 @@
                     </group>
                     <notebook>
                         <page string="Obligations">
-                            <field name="obligation_ids"/>
+                            <!-- Liste éditable : on ajoute les obligations directement ici -->
+                            <field name="obligation_ids">
+                                <tree editable="bottom"
+                                      decoration-danger="date_echeance and jours_avant_echeance &gt;= 0 and jours_avant_echeance &lt;= 30">
+                                    <field name="name"/>
+                                    <field name="nominal"/>
+                                    <field name="taux_coupon"/>
+                                    <field name="maturite"/>
+                                    <field name="prix_marche"/>
+                                    <field name="date_emission" optional="hide"/>
+                                    <field name="date_echeance"/>
+                                    <field name="jours_avant_echeance" optional="hide"/>
+                                    <field name="ytm" widget="percentage" readonly="1"/>
+                                    <field name="duration" readonly="1"/>
+                                </tree>
+                            </field>
                         </page>
                         <page string="Courbe zéro-coupon">
                             <field name="taux_zero_ids" readonly="1"/>
@@ -65,6 +85,41 @@
             </form>
         </field>
     </record>
+
+    <!-- Recherche et menu pour consulter tous les points de courbe -->
+    <record id="view_taux_zero_search" model="ir.ui.view">
+        <field name="name">cours.taux_zero.search</field>
+        <field name="model">cours.taux_zero</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="portefeuille_id"/>
+                <filter name="filtre_bootstrap" string="Bootstrap"
+                        domain="[('origine', '=', 'bootstrap')]"/>
+                <filter name="filtre_ia" string="Prédiction IA"
+                        domain="[('origine', '=', 'ia')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_ptf" string="Portefeuille"
+                            context="{'group_by': 'portefeuille_id'}"/>
+                    <filter name="group_origine" string="Origine"
+                            context="{'group_by': 'origine'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_taux_zero" model="ir.actions.act_window">
+        <field name="name">Courbes zéro-coupon</field>
+        <field name="res_model">cours.taux_zero</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="view_taux_zero_search"/>
+        <field name="context">{'search_default_group_ptf': 1}</field>
+    </record>
+
+    <menuitem id="menu_taux_zero"
+              name="Courbes zéro-coupon"
+              parent="menu_derives_root"
+              action="action_taux_zero"
+              sequence="50"/>
 
     <record id="action_portefeuille" model="ir.actions.act_window">
         <field name="name">Portefeuilles</field>
